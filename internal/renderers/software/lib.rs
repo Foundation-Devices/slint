@@ -2621,8 +2621,8 @@ impl<'a, T: ProcessScene> SceneBuilder<'a, T> {
         bitmap: AlphaMapBuffer,
     ) {
         let phys = geom.translate(self.current_state.offset.to_vector()).cast() * self.scale_factor;
-        let full_geom = PhysicalRect::new(phys.origin.cast(), phys.size.round().cast())
-            .transformed(self.rotation);
+        let upright = PhysicalRect::new(phys.origin.cast(), phys.size.round().cast());
+        let full_geom = upright.transformed(self.rotation);
 
         let Some(logical_clip) = self.current_state.clip.intersection(&geom) else {
             return;
@@ -2636,6 +2636,36 @@ impl<'a, T: ProcessScene> SceneBuilder<'a, T> {
         let Some(clipped_geom) = full_geom.intersection(&clip_phys) else {
             return;
         };
+
+        if self.rotation.orientation != RenderingRotation::NoRotation {
+            // The cached bitmap is upright while these rectangles are turned, so a sub-rect taken
+            // from them would index the bitmap out of range. Hand over the whole bitmap and let
+            // the clip cut the turned target, as glyphs do.
+            let height = bitmap.data.len() / (bitmap.width as usize).max(1);
+            let source_rect = euclid::rect(
+                0,
+                0,
+                upright.width().min(bitmap.width as i16),
+                upright.height().min(height as i16),
+            );
+            let full_color = self.alpha_color(text.color().color());
+            let args = target_pixel_buffer::DrawTextureArgs {
+                data: target_pixel_buffer::TextureDataContainer::Shared {
+                    buffer: SharedBufferData::AlphaMap(bitmap),
+                    source_rect,
+                },
+                colorize: Some(full_color),
+                alpha: full_color.alpha(),
+                dst_x: full_geom.min_x() as _,
+                dst_y: full_geom.min_y() as _,
+                dst_width: full_geom.width() as _,
+                dst_height: full_geom.height() as _,
+                rotation: self.rotation.orientation,
+                tiling: None,
+            };
+            self.processor.process_target_texture(&args, clip_phys);
+            return;
+        }
 
         // Sub-rect of the cached bitmap that survives clipping.
         let dx = (clipped_geom.min_x() - full_geom.min_x()) as i16;
