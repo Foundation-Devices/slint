@@ -1499,7 +1499,9 @@ impl WindowAdapterInternal for WinitWindowAdapter {
                 _ => return,
             };
             winit_window.set_ime_purpose(match props.input_type {
-                corelib::items::InputType::Password => winit::window::ImePurpose::Password,
+                corelib::items::InputType::Password | corelib::items::InputType::Pin => {
+                    winit::window::ImePurpose::Password
+                }
                 corelib::items::InputType::Text
                 | corelib::items::InputType::Number
                 | corelib::items::InputType::Decimal

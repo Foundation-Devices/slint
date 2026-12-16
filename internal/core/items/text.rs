@@ -1397,7 +1397,7 @@ impl TextInputVisualRepresentation {
         text_input: Pin<&TextInput>,
         password_character_fn: Option<fn() -> char>,
     ) {
-        if !matches!(text_input.input_type(), InputType::Password) {
+        if !matches!(text_input.input_type(), InputType::Password | InputType::Pin) {
             return;
         }
 
@@ -2239,7 +2239,9 @@ impl TextInput {
         let input_type = self.input_type();
 
         match input_type {
-            InputType::Number => return text_to_insert.chars().all(|ch| ch.is_ascii_digit()),
+            InputType::Number | InputType::Pin => {
+                return text_to_insert.chars().all(|ch| ch.is_ascii_digit());
+            }
             InputType::Decimal => {
                 let (a, c) = self.selection_anchor_and_cursor();
                 let current = self.text();
