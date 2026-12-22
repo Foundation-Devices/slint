@@ -355,6 +355,10 @@ macro_rules! for_each_enums {
                 /// but assistive technologies are informed that the field is used for searching or
                 /// filtering content.
                 Search,
+                /// This identifies the input field as a PIN. It only accepts number characters (0-9)
+                /// and renders them like `Password`. Assistive technologies treat it as a password
+                /// field, and on-screen keyboards can show a PIN pad.
+                Pin,
             }
 
             /// Enum representing the `alignment` property of a

@@ -522,7 +522,8 @@ impl NodeCollection {
                                 match text_input.input_type.get_internal() {
                                     i_slint_core::items::InputType::Decimal
                                     | i_slint_core::items::InputType::Number => Role::NumberInput,
-                                    i_slint_core::items::InputType::Password => Role::PasswordInput,
+                                    i_slint_core::items::InputType::Password
+                                    | i_slint_core::items::InputType::Pin => Role::PasswordInput,
                                     i_slint_core::items::InputType::Search => Role::SearchInput,
                                     i_slint_core::items::InputType::Text | _ => Role::TextInput,
                                 }

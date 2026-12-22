@@ -212,6 +212,11 @@ bind_java_type! {
             get = TYPE_TEXT_VARIATION_PASSWORD,
         },
         #[allow(non_snake_case)]
+        static TYPE_NUMBER_VARIATION_PASSWORD {
+            sig = jint,
+            get = TYPE_NUMBER_VARIATION_PASSWORD,
+        },
+        #[allow(non_snake_case)]
         static TYPE_NUMBER_FLAG_DECIMAL {
             sig = jint,
             get = TYPE_NUMBER_FLAG_DECIMAL,
@@ -417,6 +422,10 @@ impl JavaHelper {
                         | AndroidInputType::TYPE_CLASS_TEXT(env)?
                 }
                 InputType::Number => AndroidInputType::TYPE_CLASS_NUMBER(env)?,
+                InputType::Pin => {
+                    AndroidInputType::TYPE_CLASS_NUMBER(env)?
+                        | AndroidInputType::TYPE_NUMBER_VARIATION_PASSWORD(env)?
+                }
                 InputType::Decimal => {
                     AndroidInputType::TYPE_CLASS_NUMBER(env)?
                         | AndroidInputType::TYPE_NUMBER_FLAG_DECIMAL(env)?
